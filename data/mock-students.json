@@ -1,0 +1,98 @@
+[
+  {
+    "id": "student-demo-aanya",
+    "synthetic": true,
+    "name": "Aanya Demo",
+    "age": 19,
+    "state": "Maharashtra",
+    "district": "Pune",
+    "educationLevel": "undergraduate",
+    "currentClassOrYear": "Year 1",
+    "institutionType": "government",
+    "annualFamilyIncome": 210000,
+    "category": "obc",
+    "gender": "female",
+    "disability": false,
+    "marksPercentage": 72,
+    "courseField": "computer science",
+    "documents": [
+      {
+        "requirementId": "income-certificate",
+        "label": "Income certificate",
+        "status": "available",
+        "mockOnly": true
+      },
+      {
+        "requirementId": "marksheet",
+        "label": "Latest marksheet",
+        "status": "available",
+        "mockOnly": true
+      },
+      {
+        "requirementId": "college-id",
+        "label": "College ID or enrollment proof",
+        "status": "missing",
+        "mockOnly": true
+      }
+    ]
+  },
+  {
+    "id": "student-demo-kavya",
+    "synthetic": true,
+    "name": "Kavya Demo",
+    "age": 17,
+    "state": "Rajasthan",
+    "district": "Jaipur",
+    "educationLevel": "school",
+    "currentClassOrYear": "Class 11",
+    "institutionType": "aided",
+    "annualFamilyIncome": 150000,
+    "category": "ews",
+    "gender": "female",
+    "disability": true,
+    "marksPercentage": 64,
+    "documents": [
+      {
+        "requirementId": "school-fee-receipt",
+        "label": "School fee receipt",
+        "status": "available",
+        "mockOnly": true
+      },
+      {
+        "requirementId": "residence-proof",
+        "label": "Residence proof",
+        "status": "unknown",
+        "mockOnly": true
+      },
+      {
+        "requirementId": "disability-certificate",
+        "label": "Disability certificate or needs assessment",
+        "status": "available",
+        "mockOnly": true
+      }
+    ]
+  },
+  {
+    "id": "student-demo-imran",
+    "synthetic": true,
+    "name": "Imran Demo",
+    "age": 20,
+    "state": "Karnataka",
+    "educationLevel": "undergraduate",
+    "currentClassOrYear": "Year 2",
+    "institutionType": "private",
+    "category": "minority",
+    "gender": "male",
+    "disability": false,
+    "marksPercentage": 58,
+    "courseField": "commerce",
+    "documents": [
+      {
+        "requirementId": "college-id",
+        "label": "College ID or enrollment proof",
+        "status": "available",
+        "mockOnly": true
+      }
+    ]
+  }
+]
