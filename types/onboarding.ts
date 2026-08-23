@@ -1,4 +1,4 @@
-import type { EducationLevel, StudentProfile } from "./student";
+import type { EducationLevel, StudentCategory, StudentProfile } from "./student";
 
 export type InterfaceLanguage = "en" | "hi";
 
@@ -42,4 +42,5 @@ export type OnboardingProfile = {
   marksPercentage?: number;
   educationGoal?: EducationGoalId;
   courseField?: string;
+  category?: StudentCategory;
 };

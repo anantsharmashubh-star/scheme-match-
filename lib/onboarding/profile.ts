@@ -6,7 +6,9 @@ import type {
   IncomeRangeId,
   OnboardingProfile
 } from "@/types/onboarding";
-import type { EducationLevel } from "@/types/student";
+import type { EducationLevel, StudentProfile } from "@/types/student";
+import type { Scheme } from "@/types/scheme";
+import type { SafeProfileDraft } from "@/lib/support-map/demo-profile";
 
 export const usefulProfileFields: (keyof OnboardingProfile)[] = [
   "interfaceLanguage",
@@ -137,4 +139,150 @@ function courseFieldForGoal(educationGoal: EducationGoalId) {
   };
 
   return values[educationGoal];
+}
+
+/**
+ * Converts a full OnboardingProfile into the smaller SafeProfileDraft shape
+ * that the eligibility/support-map layer already consumes. This is the only
+ * place that bridges the two layers, so they cannot drift independently.
+ */
+export function toSafeProfileDraft(profile: OnboardingProfile): SafeProfileDraft {
+  return {
+    state: selectedStateName(profile),
+    educationLevel: profile.educationLevel,
+    currentClassOrYear: profile.currentClassOrYear,
+    institutionType: profile.institutionType,
+    annualFamilyIncome: profile.annualFamilyIncome,
+    marksPercentage: profile.marksPercentage,
+    category: profile.category,
+    courseField: profile.courseField
+  };
+}
+
+/**
+ * Best-effort reverse mapping from a synthetic StudentProfile's raw engine
+ * values back to the onboarding-level ids, so sample/demo profiles can
+ * preselect the right option in the questionnaire. Not used by the
+ * eligibility engine itself.
+ */
+export function stageForEducationLevel(
+  educationLevel?: EducationLevel,
+  currentClassOrYear?: string
+): EducationStage | undefined {
+  if (currentClassOrYear === "Class 11") {
+    return "class_11";
+  }
+
+  if (currentClassOrYear === "Class 12") {
+    return "class_12";
+  }
+
+  if (educationLevel === "undergraduate" || educationLevel === "postgraduate") {
+    return "college";
+  }
+
+  if (educationLevel === "vocational") {
+    return "other";
+  }
+
+  return undefined;
+}
+
+export function incomeRangeForValue(value?: number): IncomeRangeId | undefined {
+  if (value === undefined) {
+    return "not_sure";
+  }
+
+  if (value <= 180000) {
+    return "below_180k";
+  }
+
+  if (value <= 250000) {
+    return "between_180k_250k";
+  }
+
+  if (value <= 500000) {
+    return "between_250k_500k";
+  }
+
+  return "above_500k";
+}
+
+export function performanceForMarks(value?: number): AcademicPerformanceId | undefined {
+  if (value === undefined) {
+    return "not_available";
+  }
+
+  if (value >= 75) {
+    return "above_75";
+  }
+
+  if (value >= 60) {
+    return "between_60_75";
+  }
+
+  if (value >= 50) {
+    return "between_50_60";
+  }
+
+  return "below_50";
+}
+
+export function goalForCourseField(courseField?: string): EducationGoalId | undefined {
+  const match: Record<string, EducationGoalId> = {
+    engineering: "engineering",
+    "computer science": "computer_science",
+    science: "science",
+    commerce: "commerce",
+    humanities: "humanities"
+  };
+
+  if (!courseField) {
+    return "undecided";
+  }
+
+  return match[courseField] ?? "undecided";
+}
+
+/**
+ * Seeds an OnboardingProfile from a synthetic StudentProfile so sample
+ * profile shortcuts preselect sensible answers throughout the questionnaire.
+ * Language and relationship are intentionally left untouched by the caller,
+ * since a synthetic student has no opinion on either.
+ */
+export function deriveOnboardingProfileFromStudent(
+  student: StudentProfile
+): OnboardingProfile {
+  const state = findStateByName(student.state);
+  const educationStage = stageForEducationLevel(
+    student.educationLevel,
+    student.currentClassOrYear
+  );
+
+  return {
+    stateCode: state?.code,
+    educationStage,
+    educationLevel: student.educationLevel,
+    currentClassOrYear: student.currentClassOrYear,
+    institutionType: student.institutionType,
+    incomeRange: incomeRangeForValue(student.annualFamilyIncome),
+    annualFamilyIncome: student.annualFamilyIncome,
+    academicPerformance: performanceForMarks(student.marksPercentage),
+    marksPercentage: student.marksPercentage,
+    educationGoal: goalForCourseField(student.courseField),
+    courseField: student.courseField,
+    category: student.category
+  };
+}
+
+/**
+ * Whether an optional/contextual profile field is referenced by at least one
+ * loaded scheme's eligibility rules. Used to keep questions like "category"
+ * out of the flow entirely when nothing currently depends on them, per the
+ * "only appear when relevant" onboarding requirement.
+ */
+export function isFieldRelevant(field: string, schemes: Scheme[]): boolean {
+  return schemes.some((scheme) =>
+    scheme.eligibilityRules.some((rule) => rule.field === field)
+  );
 }

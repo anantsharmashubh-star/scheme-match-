@@ -451,6 +451,99 @@ h2 {
   width: 100%;
 }
 
+.state-question-wrap {
+  margin-top: 28px;
+}
+
+.state-picker {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.state-picker-label {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.state-picker-input-row {
+  position: relative;
+}
+
+.state-picker-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: rgba(255, 252, 246, 0.72);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.state-picker-input:focus {
+  outline: none;
+  border-color: rgba(39, 116, 98, 0.42);
+  background: #fffdf8;
+}
+
+.state-picker-chip {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.state-picker-list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow);
+}
+
+.state-picker-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 11px 12px;
+  cursor: pointer;
+}
+
+.state-picker-option span {
+  font-weight: 700;
+}
+
+.state-picker-option small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.state-picker-option[aria-selected="true"],
+.state-picker-option[data-highlighted="true"] {
+  background: rgba(39, 116, 98, 0.1);
+}
+
+.state-picker-empty {
+  padding: 11px 12px;
+  color: var(--muted);
+}
+
 .summary-grid {
   display: grid;
   gap: 12px;
