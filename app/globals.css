@@ -226,6 +226,33 @@ h2 {
   line-height: 1.6;
 }
 
+.low-coverage-banner {
+  display: grid;
+  gap: 8px;
+  max-width: 720px;
+  margin: 20px 0 4px;
+  padding: 20px 22px;
+  border: 1px solid rgba(191, 128, 41, 0.32);
+  border-radius: 20px;
+  background: rgba(250, 232, 199, 0.5);
+}
+
+.low-coverage-title {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.low-coverage-body {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.low-coverage-banner .secondary-action {
+  justify-self: start;
+  margin-top: 4px;
+}
+
 .map-preview {
   position: relative;
   width: min(100%, 520px);

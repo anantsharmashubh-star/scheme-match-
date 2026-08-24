@@ -44,6 +44,17 @@ export function findScheme(id: string): Scheme | undefined {
   return schemes.find((scheme) => scheme.id === id);
 }
 
+/**
+ * True when nothing in the current (limited, demo) scheme dataset is a
+ * strong match, needs verification, or worth preparing for later — i.e.
+ * every scheme evaluated to "not_currently_a_match" or there was nothing to
+ * evaluate at all. Used to show an honest low-coverage state instead of a
+ * support map that looks broken/empty.
+ */
+export function hasLimitedCoverage(opportunities: SupportMapOpportunity[]): boolean {
+  return opportunities.every((opportunity) => opportunity.groupId === "not_currently_a_match");
+}
+
 export function statusLabelFor(status: MatchStatus) {
   const labels: Record<MatchStatus, string> = {
     strong_match: "Likely match",

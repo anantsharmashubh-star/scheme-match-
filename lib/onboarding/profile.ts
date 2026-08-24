@@ -276,6 +276,24 @@ export function deriveOnboardingProfileFromStudent(
 }
 
 /**
+ * Applies a synthetic sample profile on top of the current OnboardingProfile,
+ * without overwriting language or relationship, since those are the user's
+ * own choices and a synthetic student has no opinion on either. Used by the
+ * "try a sample profile" shortcut so it never silently clobbers answers the
+ * user has already given for fields the sample doesn't cover.
+ */
+export function applySampleProfile(
+  current: OnboardingProfile,
+  sample: StudentProfile
+): OnboardingProfile {
+  return {
+    ...deriveOnboardingProfileFromStudent(sample),
+    interfaceLanguage: current.interfaceLanguage,
+    relationship: current.relationship
+  };
+}
+
+/**
  * Whether an optional/contextual profile field is referenced by at least one
  * loaded scheme's eligibility rules. Used to keep questions like "category"
  * out of the flow entirely when nothing currently depends on them, per the

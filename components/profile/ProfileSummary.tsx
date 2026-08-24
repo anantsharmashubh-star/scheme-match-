@@ -12,29 +12,32 @@ import {
 } from "@/lib/onboarding/options";
 import { languageOptions } from "@/lib/onboarding/languages";
 import { selectedStateName } from "@/lib/onboarding/profile";
-import type { OnboardingProfile } from "@/types/onboarding";
-import type { StudentProfile } from "@/types/student";
+import { t } from "@/lib/i18n/translations";
+import type { OnboardingProfile, InterfaceLanguage } from "@/types/onboarding";
 
 type ProfileSummaryProps = {
   profile: OnboardingProfile;
-  selectedSample: StudentProfile;
+  language?: InterfaceLanguage;
 };
 
-export function ProfileSummary({ profile, selectedSample }: ProfileSummaryProps) {
+export function ProfileSummary({ profile, language }: ProfileSummaryProps) {
   const languageLabel = languageOptions.find(
     (option) => option.code === profile.interfaceLanguage
   )?.label;
 
   const rows: [string, string | undefined][] = [
-    ["Language", languageLabel],
-    ["Who this is for", labelForValue(relationshipOptions, profile.relationship)],
-    ["Stage", labelForValue(educationStageOptions, profile.educationStage)],
-    ["State", selectedStateName(profile)],
-    ["Institution", labelForValue(institutionTypeOptions, profile.institutionType)],
-    ["Income range", labelForValue(incomeRangeOptions, profile.incomeRange)],
-    ["Performance", labelForValue(academicPerformanceOptions, profile.academicPerformance)],
-    ["Category", labelForValue(categoryOptions, profile.category)],
-    ["Next step", labelForValue(educationGoalOptions, profile.educationGoal)]
+    [t(language, "summaryRow.language"), languageLabel],
+    [t(language, "summaryRow.relationship"), labelForValue(relationshipOptions, profile.relationship)],
+    [t(language, "summaryRow.stage"), labelForValue(educationStageOptions, profile.educationStage)],
+    [t(language, "summaryRow.state"), selectedStateName(profile)],
+    [t(language, "summaryRow.institution"), labelForValue(institutionTypeOptions, profile.institutionType)],
+    [t(language, "summaryRow.income"), labelForValue(incomeRangeOptions, profile.incomeRange)],
+    [
+      t(language, "summaryRow.performance"),
+      labelForValue(academicPerformanceOptions, profile.academicPerformance)
+    ],
+    [t(language, "summaryRow.category"), labelForValue(categoryOptions, profile.category)],
+    [t(language, "summaryRow.goal"), labelForValue(educationGoalOptions, profile.educationGoal)]
   ];
 
   return (
@@ -42,13 +45,10 @@ export function ProfileSummary({ profile, selectedSample }: ProfileSummaryProps)
       {rows.map(([label, value]) => (
         <div className="summary-item" key={label}>
           <span>{label}</span>
-          <strong>{value || "Not sure yet"}</strong>
+          <strong>{value || t(language, "profile.notSureYet")}</strong>
         </div>
       ))}
-      <div className="summary-note">
-        Based on a synthetic profile style similar to {selectedSample.name}. No real identity data
-        is used.
-      </div>
+      <div className="summary-note">{t(language, "profile.summaryNote")}</div>
     </div>
   );
 }

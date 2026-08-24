@@ -51,7 +51,7 @@ function SupportMapPreview() {
     <div className="map-preview" aria-label="Preview of future Support Map">
       <div className="preview-header">
         <span>Your path</span>
-        <span>Demo preview</span>
+        <span>Preview</span>
       </div>
       <div className="map-rail">
         <div className="map-node active">
@@ -68,7 +68,7 @@ function SupportMapPreview() {
         </div>
       </div>
       <div className="preview-card">
-        <span className="status-chip">Future Support Map</span>
+        <span className="status-chip">Your Support Map</span>
         <p>Why this may match</p>
         <div className="preview-lines">
           <span />

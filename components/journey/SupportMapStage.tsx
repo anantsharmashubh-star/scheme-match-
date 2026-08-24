@@ -2,51 +2,39 @@
 
 import {
   buildSupportMap,
+  hasLimitedCoverage,
   type SupportMapGroupId
 } from "@/lib/support-map/matching";
 import { incomeRangeForValue } from "@/lib/onboarding/profile";
 import { incomeRangeOptions, labelForValue } from "@/lib/onboarding/options";
 import { OpportunityCard } from "@/components/scheme/OpportunityCard";
+import { t, type TranslationKey } from "@/lib/i18n/translations";
+import type { InterfaceLanguage } from "@/types/onboarding";
 import type { StudentProfile } from "@/types/student";
 
-const supportMapGroups: {
-  id: SupportMapGroupId;
-  label: string;
-  note: string;
-}[] = [
-  {
-    id: "strong_match",
-    label: "Strong match",
-    note: "Worth exploring first based on the information provided."
-  },
-  {
-    id: "needs_verification",
-    label: "Needs verification",
-    note: "Promising, but one or more details need checking."
-  },
-  {
-    id: "prepare_for_later",
-    label: "Prepare for later",
-    note: "Useful to keep on the path while gathering information."
-  },
-  {
-    id: "not_currently_a_match",
-    label: "Not currently a match",
-    note: "Shown when the reason helps explain the path."
-  }
+const groupIds: SupportMapGroupId[] = [
+  "strong_match",
+  "needs_verification",
+  "prepare_for_later",
+  "not_currently_a_match"
 ];
 
 type SupportMapStageProps = {
   student: StudentProfile;
   onRestart: () => void;
+  onEditProfile: () => void;
+  language?: InterfaceLanguage;
 };
 
-export function SupportMapStage({ student, onRestart }: SupportMapStageProps) {
+export function SupportMapStage({ student, onRestart, onEditProfile, language }: SupportMapStageProps) {
   const opportunities = buildSupportMap(student);
-  const visibleGroups = supportMapGroups
-    .map((group) => ({
-      ...group,
-      opportunities: opportunities.filter((item) => item.groupId === group.id)
+  const lowCoverage = hasLimitedCoverage(opportunities);
+  const visibleGroups = groupIds
+    .map((id) => ({
+      id,
+      label: t(language, `group.${id}.label` as TranslationKey),
+      note: t(language, `group.${id}.note` as TranslationKey),
+      opportunities: opportunities.filter((item) => item.groupId === id)
     }))
     .filter((group) => {
       if (group.id === "not_currently_a_match") {
@@ -61,13 +49,11 @@ export function SupportMapStage({ student, onRestart }: SupportMapStageProps) {
       <div className="support-map-hero">
         <div>
           <p className="brand-kicker">SchemeMatch</p>
-          <h1 id="support-map-title">Your path to education support</h1>
-          <p className="lead">
-            We found opportunities worth exploring based on the information you provided.
-          </p>
+          <h1 id="support-map-title">{t(language, "supportMap.title")}</h1>
+          <p className="lead">{t(language, "supportMap.lead")}</p>
         </div>
-        <div className="path-summary" aria-label="Demo profile summary">
-          <span>Demo student profile</span>
+        <div className="path-summary" aria-label={t(language, "supportMap.yourProfileLabel")}>
+          <span>{t(language, "supportMap.yourProfileLabel")}</span>
           <strong>{student.state}</strong>
           <small>
             {labelFor(student.educationLevel)} •{" "}
@@ -75,12 +61,22 @@ export function SupportMapStage({ student, onRestart }: SupportMapStageProps) {
               "Income needs verification"}
           </small>
           <button className="text-button" type="button" onClick={onRestart}>
-            Restart
+            {t(language, "nav.restart")}
           </button>
         </div>
       </div>
 
-      <div className="support-path" aria-label="Personalized opportunity pathway">
+      {lowCoverage && (
+        <div className="low-coverage-banner" role="status">
+          <p className="low-coverage-title">{t(language, "supportMap.lowCoverageTitle")}</p>
+          <p className="low-coverage-body">{t(language, "supportMap.lowCoverageBody")}</p>
+          <button className="secondary-action" type="button" onClick={onEditProfile}>
+            {t(language, "supportMap.reviewProfileAction")}
+          </button>
+        </div>
+      )}
+
+      <div className="support-path" aria-label={t(language, "supportMap.yourProfileLabel")}>
         {visibleGroups.map((group, groupIndex) => (
           <section className="path-group" key={group.id} aria-labelledby={`${group.id}-title`}>
             <div className="path-group-marker" aria-hidden="true">
@@ -92,7 +88,11 @@ export function SupportMapStage({ student, onRestart }: SupportMapStageProps) {
                   <h2 id={`${group.id}-title`}>{group.label}</h2>
                   <p>{group.note}</p>
                 </div>
-                <span>{group.opportunities.length} demo</span>
+                <span>
+                  {t(language, "supportMap.opportunitiesCount", {
+                    count: group.opportunities.length
+                  })}
+                </span>
               </div>
 
               {group.opportunities.length > 0 ? (
@@ -102,23 +102,19 @@ export function SupportMapStage({ student, onRestart }: SupportMapStageProps) {
                       opportunity={opportunity}
                       key={opportunity.scheme.id}
                       index={index}
+                      language={language}
                     />
                   ))}
                 </div>
               ) : (
-                <div className="empty-path-card">
-                  No demo opportunities currently sit in this part of the path.
-                </div>
+                <div className="empty-path-card">{t(language, "supportMap.emptyGroup")}</div>
               )}
             </div>
           </section>
         ))}
       </div>
 
-      <p className="privacy-note">
-        Prototype • Synthetic data • Not affiliated with or approved by any government body.
-        Results are deterministic demo guidance, not official eligibility.
-      </p>
+      <p className="privacy-note">{t(language, "supportMap.footerNote")}</p>
     </section>
   );
 }

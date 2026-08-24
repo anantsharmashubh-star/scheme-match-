@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { WelcomeStage } from "@/components/journey/WelcomeStage";
-import { MatchingStage, transitionSteps } from "@/components/journey/MatchingStage";
+import { MatchingStage, TRANSITION_STEP_COUNT } from "@/components/journey/MatchingStage";
 import { SupportMapStage } from "@/components/journey/SupportMapStage";
 import { ProfileQuestion } from "@/components/profile/ProfileQuestion";
 import { StateQuestion } from "@/components/profile/StateQuestion";
@@ -14,6 +14,7 @@ import {
   storeDraft
 } from "@/lib/support-map/demo-profile";
 import { languageOptions } from "@/lib/onboarding/languages";
+import { storeLanguage } from "@/lib/onboarding/language-storage";
 import {
   academicPerformanceOptions,
   categoryOptions,
@@ -29,13 +30,14 @@ import {
   applyEducationStage,
   applyIncomeRange,
   applyAcademicPerformance,
+  applySampleProfile,
   deriveOnboardingProfileFromStudent,
   isFieldRelevant,
   profileProgress,
-  selectedStateName,
   toSafeProfileDraft
 } from "@/lib/onboarding/profile";
 import { schemes } from "@/lib/support-map/matching";
+import { t, type TranslationKey } from "@/lib/i18n/translations";
 import type {
   AcademicPerformanceId,
   EducationGoalId,
@@ -61,80 +63,23 @@ type StepId =
   | "educationGoal"
   | "summary";
 
-type StepDefinition = {
-  id: StepId;
-  eyebrow: string;
-  title: string;
-  helper: string;
-};
-
-const allSteps: StepDefinition[] = [
-  {
-    id: "language",
-    eyebrow: "Language",
-    title: "Which language would you like to use?",
-    helper: "SchemeMatch is available in English and Hindi right now. More Indian languages are planned."
-  },
-  {
-    id: "relationship",
-    eyebrow: "Who are you helping?",
-    title: "Who is this support map for?",
-    helper: "This helps us speak to the right person without collecting any extra identity details."
-  },
-  {
-    id: "educationStage",
-    eyebrow: "Current stage",
-    title: "What stage best describes them right now?",
-    helper: "Choose the closest fit. This is for demo matching only."
-  },
-  {
-    id: "state",
-    eyebrow: "Location",
-    title: "Where is the student currently studying?",
-    helper: "This helps narrow state-specific support paths without collecting address or district details."
-  },
-  {
-    id: "institutionType",
-    eyebrow: "Institution",
-    title: "What type of institution do they attend?",
-    helper: "Some opportunities depend on institution type or verification."
-  },
-  {
-    id: "incomeRange",
-    eyebrow: "Income range",
-    title: "What is the approximate annual family income range?",
-    helper: "Choose a range. Do not enter bank, tax, PAN, or payment details."
-  },
-  {
-    id: "academicPerformance",
-    eyebrow: "Academic signal",
-    title: "How would you describe recent academic performance?",
-    helper: "This is used only for deterministic demo rules and readiness notes."
-  },
-  {
-    id: "category",
-    eyebrow: "Relevant context",
-    title: "Is there a category that may be relevant?",
-    helper: "Skip anything that does not apply. No identity document is requested."
-  },
-  {
-    id: "educationGoal",
-    eyebrow: "Next step",
-    title: "What path are they hoping to move toward?",
-    helper: "This helps SchemeMatch prepare the Support Map around the student's direction."
-  },
-  {
-    id: "summary",
-    eyebrow: "Ready",
-    title: "Build your support map?",
-    helper: "We'll use only this safe demo profile information to prepare the matching transition."
-  }
+const allStepIds: StepId[] = [
+  "language",
+  "relationship",
+  "educationStage",
+  "state",
+  "institutionType",
+  "incomeRange",
+  "academicPerformance",
+  "category",
+  "educationGoal",
+  "summary"
 ];
 
 // "category" only appears when a currently loaded scheme actually depends on
 // it, per the "optional contextual questions appear only when relevant" rule.
 const categoryIsRelevant = isFieldRelevant("category", schemes);
-const steps = allSteps.filter((step) => step.id !== "category" || categoryIsRelevant);
+const steps = allStepIds.filter((id) => id !== "category" || categoryIsRelevant);
 
 const syntheticStudents = getSyntheticStudents();
 
@@ -146,13 +91,9 @@ export default function Home() {
   );
   const [transitionIndex, setTransitionIndex] = useState(0);
 
-  const step = steps[questionIndex];
+  const stepId = steps[questionIndex];
   const progress = profileProgress(profile);
-
-  const selectedSample = useMemo(() => {
-    const stateName = selectedStateName(profile);
-    return syntheticStudents.find((student) => student.state === stateName) ?? syntheticStudents[0];
-  }, [profile]);
+  const language = profile.interfaceLanguage;
 
   const student = useMemo(() => buildSyntheticProfile(toSafeProfileDraft(profile)), [profile]);
 
@@ -162,15 +103,16 @@ export default function Home() {
     }
 
     setTransitionIndex(0);
-    const timers = transitionSteps.map((_, index) =>
+    const timers = Array.from({ length: TRANSITION_STEP_COUNT }, (_, index) =>
       window.setTimeout(() => {
         setTransitionIndex(index);
       }, index * 850)
     );
     storeDraft(toSafeProfileDraft(profile));
+    storeLanguage(profile.interfaceLanguage);
     const doneTimer = window.setTimeout(() => {
       setStage("support-map");
-    }, transitionSteps.length * 850 + 350);
+    }, TRANSITION_STEP_COUNT * 850 + 350);
 
     return () => {
       timers.forEach(window.clearTimeout);
@@ -191,11 +133,12 @@ export default function Home() {
   }
 
   function chooseSample(sample: StudentProfile) {
-    setProfile((current) => ({
-      ...deriveOnboardingProfileFromStudent(sample),
-      interfaceLanguage: current.interfaceLanguage,
-      relationship: current.relationship
-    }));
+    setProfile((current) => applySampleProfile(current, sample));
+    setStage("profile");
+    setQuestionIndex(0);
+  }
+
+  function editProfile() {
     setStage("profile");
     setQuestionIndex(0);
   }
@@ -213,8 +156,8 @@ export default function Home() {
     setStage("welcome");
   }
 
-  function answer(stepId: StepId, value: string) {
-    setProfile((current) => applyAnswer(current, stepId, value));
+  function answer(id: StepId, value: string) {
+    setProfile((current) => applyAnswer(current, id, value));
     goToNextStep();
   }
 
@@ -237,18 +180,21 @@ export default function Home() {
         <section className="profile-stage" aria-labelledby="profile-title">
           <div className="topbar">
             <button className="text-button" type="button" onClick={goBack}>
-              Back
+              {t(language, "nav.back")}
             </button>
             <button className="text-button" type="button" onClick={restart}>
-              Restart
+              {t(language, "nav.restart")}
             </button>
           </div>
 
-          <div className="progress-wrap" aria-label={`Profile progress ${progress}%`}>
+          <div className="progress-wrap" aria-label={`${t(language, "profile.sectionLabel")} ${progress}%`}>
             <div className="progress-meta">
-              <span>Student profile</span>
+              <span>{t(language, "profile.sectionLabel")}</span>
               <span>
-                {questionIndex + 1} of {steps.length}
+                {t(language, "profile.progressOf", {
+                  current: questionIndex + 1,
+                  total: steps.length
+                })}
               </span>
             </div>
             <div className="progress-track">
@@ -257,62 +203,68 @@ export default function Home() {
           </div>
 
           <div className="question-card">
-            {step.id === "state" ? (
+            {stepId === "state" ? (
               <StateQuestion
-                eyebrow={step.eyebrow}
-                title={step.title}
-                helper={step.helper}
+                eyebrow={t(language, "step.state.eyebrow")}
+                title={t(language, "step.state.title")}
+                helper={t(language, "step.state.helper")}
                 value={profile.stateCode}
                 onSelect={selectState}
               />
-            ) : step.id === "summary" ? (
+            ) : stepId === "summary" ? (
               <>
-                <p className="eyebrow">{step.eyebrow}</p>
-                <h2 id="profile-title">{step.title}</h2>
-                <p className="helper">{step.helper}</p>
-                <ProfileSummary profile={profile} selectedSample={selectedSample} />
+                <p className="eyebrow">{t(language, "step.summary.eyebrow")}</p>
+                <h2 id="profile-title">{t(language, "step.summary.title")}</h2>
+                <p className="helper">{t(language, "step.summary.helper")}</p>
+                <ProfileSummary profile={profile} language={language} />
               </>
             ) : (
               <ProfileQuestion
-                eyebrow={step.eyebrow}
-                title={step.title}
-                helper={step.helper}
-                options={optionsFor(step.id)}
-                selectedValue={selectedValueFor(profile, step.id)}
-                onSelect={(value) => answer(step.id, value)}
+                eyebrow={t(language, `step.${stepId}.eyebrow` as TranslationKey)}
+                title={t(language, `step.${stepId}.title` as TranslationKey)}
+                helper={t(language, `step.${stepId}.helper` as TranslationKey)}
+                options={optionsFor(stepId)}
+                selectedValue={selectedValueFor(profile, stepId)}
+                onSelect={(value) => answer(stepId, value)}
               />
             )}
 
             <div className="question-footer">
               <button className="secondary-action" type="button" onClick={goBack}>
-                Back
+                {t(language, "nav.back")}
               </button>
-              {step.id === "summary" ? (
+              {stepId === "summary" ? (
                 <button
                   className="primary-action"
                   type="button"
                   onClick={() => setStage("matching")}
                 >
-                  Build my support map →
+                  {t(language, "nav.buildSupportMapAction")}
                 </button>
               ) : (
                 <button className="secondary-action" type="button" onClick={goToNextStep}>
-                  Skip for now
+                  {t(language, "nav.skipForNow")}
                 </button>
               )}
             </div>
           </div>
 
-          <p className="privacy-note">
-            We will never ask for Aadhaar, PAN, OTP, bank details, passwords, or real documents in
-            this prototype.
-          </p>
+          <p className="privacy-note">{t(language, "profile.privacyNote")}</p>
         </section>
       )}
 
-      {stage === "matching" && <MatchingStage transitionIndex={transitionIndex} />}
+      {stage === "matching" && (
+        <MatchingStage transitionIndex={transitionIndex} language={language} />
+      )}
 
-      {stage === "support-map" && <SupportMapStage student={student} onRestart={restart} />}
+      {stage === "support-map" && (
+        <SupportMapStage
+          student={student}
+          onRestart={restart}
+          onEditProfile={editProfile}
+          language={language}
+        />
+      )}
     </AppShell>
   );
 }

@@ -3,13 +3,17 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { SupportMapOpportunity } from "@/lib/support-map/matching";
+import { statusLabel, t } from "@/lib/i18n/translations";
+import type { InterfaceLanguage } from "@/types/onboarding";
 
 export function OpportunityCard({
   opportunity,
-  index
+  index,
+  language
 }: {
   opportunity: SupportMapOpportunity;
   index: number;
+  language?: InterfaceLanguage;
 }) {
   const { scheme, result } = opportunity;
 
@@ -21,7 +25,7 @@ export function OpportunityCard({
       style={{ "--stagger": `${index * 70}ms` } as CSSProperties}
     >
       <div className="opportunity-topline">
-        <span className="status-chip">{opportunity.statusLabel}</span>
+        <span className="status-chip">{statusLabel(language, result.status)}</span>
         <span className="deadline-chip">{result.deadlineLabel}</span>
       </div>
       <div>
@@ -31,7 +35,7 @@ export function OpportunityCard({
       <p className="benefit-summary">{scheme.benefitSummary}</p>
 
       <div className="card-section">
-        <strong>Why this is on your path</strong>
+        <strong>{t(language, "opportunity.whyThisMatches")}</strong>
         <ul>
           {opportunity.reasons.map((reason) => (
             <li key={reason}>{reason}</li>
@@ -41,7 +45,7 @@ export function OpportunityCard({
 
       {opportunity.attentionItems.length > 0 && (
         <div className="attention-strip">
-          <strong>Needs attention</strong>
+          <strong>{t(language, "opportunity.needsAttention")}</strong>
           <span>{opportunity.attentionItems.slice(0, 2).join(" • ")}</span>
         </div>
       )}
