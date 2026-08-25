@@ -1,0 +1,296 @@
+[
+  {
+    "id": "demo-state-merit-aid",
+    "demo": true,
+    "title": "DEMO State Merit Education Support",
+    "providerName": "Demo State Education Department",
+    "providerType": "state",
+    "prototypeDisclaimer": "DEMO DATA ONLY. This is not an official scheme listing and does not imply government approval or partnership.",
+    "stateScope": ["Maharashtra"],
+    "educationLevels": ["undergraduate"],
+    "benefitType": "scholarship",
+    "benefitSummary": "Demo tuition support for undergraduate students meeting state, marks, and income criteria.",
+    "benefitValue": {
+      "kind": "variable_or_unknown",
+      "description": "Benefit value is not calculated in this prototype because reliable curated value data is not included."
+    },
+    "description": "A synthetic example used to test deterministic matching for a state-specific undergraduate support path.",
+    "eligibilityRules": [
+      {
+        "id": "state-maharashtra",
+        "field": "state",
+        "operator": "equals",
+        "value": "Maharashtra",
+        "required": true,
+        "reason": "Student must be from Maharashtra in this demo rule."
+      },
+      {
+        "id": "undergraduate-level",
+        "field": "educationLevel",
+        "operator": "equals",
+        "value": "undergraduate",
+        "required": true,
+        "reason": "This demo opportunity is for undergraduate students."
+      },
+      {
+        "id": "income-limit",
+        "field": "annualFamilyIncome",
+        "operator": "lte",
+        "value": 250000,
+        "required": true,
+        "reason": "Annual family income must be at or below the demo threshold."
+      },
+      {
+        "id": "minimum-marks",
+        "field": "marksPercentage",
+        "operator": "gte",
+        "value": 60,
+        "required": true,
+        "reason": "Student must meet the demo minimum marks requirement."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "income-certificate",
+        "label": "Income certificate",
+        "type": "income",
+        "mandatory": true,
+        "acceptableProofs": ["Demo income certificate"],
+        "mockOnly": true
+      },
+      {
+        "id": "marksheet",
+        "label": "Latest marksheet",
+        "type": "academic",
+        "mandatory": true,
+        "acceptableProofs": ["Demo marksheet"],
+        "mockOnly": true
+      },
+      {
+        "id": "bonafide-certificate",
+        "label": "Institution bonafide certificate",
+        "type": "institution",
+        "mandatory": false,
+        "acceptableProofs": ["Demo bonafide certificate"],
+        "mockOnly": true
+      }
+    ],
+    "applicationMode": "mock_only",
+    "deadline": {
+      "label": "Demo deadline: 30 September 2026",
+      "date": "2026-09-30",
+      "certainty": "confirmed_demo",
+      "note": "Synthetic date for prototype planning only."
+    },
+    "sourceNote": "Curated synthetic data for SchemeMatch prototype.",
+    "lastReviewed": "2026-08-22"
+  },
+  {
+    "id": "demo-girls-stem-support",
+    "demo": true,
+    "title": "DEMO Girls in STEM Support Path",
+    "providerName": "Demo Education Foundation",
+    "providerType": "ngo",
+    "prototypeDisclaimer": "DEMO DATA ONLY. This is not an official scheme listing and does not imply government approval or partnership.",
+    "stateScope": ["Karnataka", "Tamil Nadu", "Telangana"],
+    "educationLevels": ["undergraduate", "vocational"],
+    "benefitType": "mentorship",
+    "benefitSummary": "Demo mentorship and application support for female students in STEM-related courses.",
+    "benefitValue": {
+      "kind": "variable_or_unknown",
+      "description": "Non-cash demo benefit; no rupee value is calculated."
+    },
+    "description": "A synthetic opportunity used to test category, field, and state matching without government integration.",
+    "eligibilityRules": [
+      {
+        "id": "eligible-state",
+        "field": "state",
+        "operator": "in",
+        "value": ["Karnataka", "Tamil Nadu", "Telangana"],
+        "required": true,
+        "reason": "Student must be in one of the demo supported states."
+      },
+      {
+        "id": "female-student",
+        "field": "gender",
+        "operator": "equals",
+        "value": "female",
+        "required": true,
+        "reason": "This synthetic opportunity is intended for female students."
+      },
+      {
+        "id": "stem-field",
+        "field": "courseField",
+        "operator": "in",
+        "value": ["engineering", "computer science", "science", "mathematics"],
+        "required": true,
+        "reason": "Course field must be STEM-related in the demo data."
+      },
+      {
+        "id": "marks-advisory",
+        "field": "marksPercentage",
+        "operator": "gte",
+        "value": 55,
+        "required": false,
+        "reason": "Marks are used as an advisory signal for the demo readiness review."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "college-id",
+        "label": "College ID or enrollment proof",
+        "type": "institution",
+        "mandatory": true,
+        "acceptableProofs": ["Demo enrollment proof"],
+        "mockOnly": true
+      },
+      {
+        "id": "statement-of-purpose",
+        "label": "Short statement of purpose",
+        "type": "other",
+        "mandatory": true,
+        "acceptableProofs": ["Demo written response"],
+        "mockOnly": true
+      }
+    ],
+    "applicationMode": "mock_only",
+    "deadline": {
+      "label": "Demo rolling review",
+      "certainty": "approximate_demo",
+      "note": "Synthetic rolling deadline for prototype planning only."
+    },
+    "sourceNote": "Curated synthetic data for SchemeMatch prototype.",
+    "lastReviewed": "2026-08-22"
+  },
+  {
+    "id": "demo-school-continuation-grant",
+    "demo": true,
+    "title": "DEMO School Continuation Grant",
+    "providerName": "Demo District Education Trust",
+    "providerType": "institutional",
+    "prototypeDisclaimer": "DEMO DATA ONLY. This is not an official scheme listing and does not imply government approval or partnership.",
+    "stateScope": ["Rajasthan"],
+    "educationLevels": ["school"],
+    "benefitType": "fee_support",
+    "benefitSummary": "Demo school continuation support for students with low family income.",
+    "benefitValue": {
+      "kind": "fixed_amount",
+      "amountInRupees": 5000,
+      "period": "annual",
+      "reliability": "curated_demo"
+    },
+    "description": "A synthetic fixed-value opportunity to verify that benefit values are shown only when curated data supports them.",
+    "eligibilityRules": [
+      {
+        "id": "school-level",
+        "field": "educationLevel",
+        "operator": "equals",
+        "value": "school",
+        "required": true,
+        "reason": "This demo grant is for school students."
+      },
+      {
+        "id": "rajasthan-residence",
+        "field": "state",
+        "operator": "equals",
+        "value": "Rajasthan",
+        "required": true,
+        "reason": "Student must be from Rajasthan in this demo rule."
+      },
+      {
+        "id": "school-income-limit",
+        "field": "annualFamilyIncome",
+        "operator": "lte",
+        "value": 180000,
+        "required": true,
+        "reason": "Annual family income must be at or below the demo threshold."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "school-fee-receipt",
+        "label": "School fee receipt",
+        "type": "academic",
+        "mandatory": true,
+        "acceptableProofs": ["Demo fee receipt"],
+        "mockOnly": true
+      },
+      {
+        "id": "residence-proof",
+        "label": "Residence proof",
+        "type": "residence",
+        "mandatory": true,
+        "acceptableProofs": ["Demo residence proof"],
+        "mockOnly": true
+      }
+    ],
+    "applicationMode": "mock_only",
+    "deadline": {
+      "label": "Demo deadline not available",
+      "certainty": "not_available",
+      "note": "No reliable deadline is included in this curated demo record."
+    },
+    "sourceNote": "Curated synthetic data for SchemeMatch prototype.",
+    "lastReviewed": "2026-08-22"
+  },
+  {
+    "id": "demo-accessibility-learning-support",
+    "demo": true,
+    "title": "DEMO Accessibility Learning Support",
+    "providerName": "Demo Inclusive Learning Fund",
+    "providerType": "private",
+    "prototypeDisclaimer": "DEMO DATA ONLY. This is not an official scheme listing and does not imply government approval or partnership.",
+    "educationLevels": ["school", "undergraduate", "vocational"],
+    "benefitType": "other",
+    "benefitSummary": "Demo assistive learning support for students with disabilities.",
+    "benefitValue": {
+      "kind": "variable_or_unknown",
+      "description": "Support depends on demo needs assessment; no total rupee value is calculated."
+    },
+    "description": "A synthetic support path for testing explainable matching with disability and document readiness rules.",
+    "eligibilityRules": [
+      {
+        "id": "has-disability",
+        "field": "disability",
+        "operator": "equals",
+        "value": true,
+        "required": true,
+        "reason": "Student must indicate disability status for this demo support path."
+      },
+      {
+        "id": "supported-education-level",
+        "field": "educationLevel",
+        "operator": "in",
+        "value": ["school", "undergraduate", "vocational"],
+        "required": true,
+        "reason": "Education level must be supported by the demo fund."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "disability-certificate",
+        "label": "Disability certificate or needs assessment",
+        "type": "document",
+        "mandatory": true,
+        "acceptableProofs": ["Demo certificate", "Demo needs assessment"],
+        "mockOnly": true
+      },
+      {
+        "id": "learning-support-request",
+        "label": "Learning support request note",
+        "type": "other",
+        "mandatory": true,
+        "acceptableProofs": ["Demo support note"],
+        "mockOnly": true
+      }
+    ],
+    "applicationMode": "mock_only",
+    "deadline": {
+      "label": "Demo rolling review",
+      "certainty": "approximate_demo",
+      "note": "Synthetic rolling review for prototype planning only."
+    },
+    "sourceNote": "Curated synthetic data for SchemeMatch prototype.",
+    "lastReviewed": "2026-08-22"
+  }
+]
